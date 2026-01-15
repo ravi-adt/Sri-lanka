@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build a Happy House - Shapes & Colors Learning Activity</title>
+  <meta name="description" content="A teacher-led interactive learning activity teaching shapes and colors using parts of a house. Designed for children aged 5-8 in trauma-sensitive educational settings.">
+  
+  <!-- Nunito Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ======================================
+       DESIGN SYSTEM & BASE STYLES
+       ====================================== */
+    
+    :root {
+      /* Soft Pastel Palette */
+      --background: hsl(30, 50%, 98%);
+      --foreground: hsl(240, 20%, 25%);
+      --card: hsl(0, 0%, 100%);
+      --card-foreground: hsl(240, 20%, 25%);
+      --primary: hsl(280, 60%, 70%);
+      --primary-foreground: hsl(0, 0%, 100%);
+      --secondary: hsl(200, 70%, 85%);
+      --secondary-foreground: hsl(240, 20%, 25%);
+      --muted: hsl(30, 30%, 95%);
+      --muted-foreground: hsl(240, 10%, 50%);
+      --accent: hsl(340, 60%, 80%);
+      --accent-foreground: hsl(240, 20%, 25%);
+      --border: hsl(30, 30%, 90%);
+      
+      /* Shape Colors */
+      --shape-triangle: hsl(0, 70%, 75%);
+      --shape-square: hsl(210, 70%, 75%);
+      --shape-rectangle: hsl(140, 50%, 70%);
+      --shape-circle: hsl(45, 80%, 75%);
+      
+      /* Pastel Accents */
+      --pastel-pink: hsl(340, 60%, 85%);
+      --pastel-blue: hsl(200, 70%, 85%);
+      --pastel-lavender: hsl(280, 50%, 85%);
+      --pastel-mint: hsl(160, 50%, 85%);
+      --pastel-peach: hsl(20, 70%, 88%);
+      --pastel-yellow: hsl(45, 80%, 88%);
+      
+      /* House Colors */
+      --house-roof: hsl(0, 70%, 75%);
+      --house-wall: hsl(30, 40%, 92%);
+      --house-door: hsl(140, 50%, 70%);
+      --house-window: hsl(210, 70%, 75%);
+      --house-sun: hsl(45, 80%, 75%);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    /* ======================================
+       ANIMATIONS
+       ====================================== */
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.9; }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-5px) rotate(1deg); }
+      75% { transform: translateY(5px) rotate(-1deg); }
+    }
+    
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+    
+    .animate-fade-in {
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+    
+    .animate-bounce {
+      animation: gentleBounce 2s ease-in-out infinite;
+    }
+    
+    .animate-pulse {
+      animation: gentlePulse 3s ease-in-out infinite;
+    }
+    
+    .animate-float {
+      animation: float 4s ease-in-out infinite;
+    }
+    
+    .animate-sparkle {
+      animation: sparkle 1.5s ease-in-out infinite;
+    }
+    
+    /* ======================================
+       LAYOUT COMPONENTS
+       ====================================== */
+    
+    .screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 24px;
+      padding-bottom: 120px;
+      overflow-y: auto;
+    }
+    
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .content-card {
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      padding: 32px;
+      max-width: 900px;
+      width: 100%;
+    }
+    
+    /* ======================================
+       GLOBAL CONTROLS
+       ====================================== */
+    
+    .global-controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+    }
+    
+    .sound-toggle {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 100;
+    }
+    
+    .language-btn, .sound-btn {
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .language-btn:hover, .sound-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .language-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    
+    /* ======================================
+       PROGRESS INDICATOR
+       ====================================== */
+    
+    .progress-indicator {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: var(--card);
+      padding: 8px 20px;
+      border-radius: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted-foreground);
+    }
+    
+    .progress-dots {
+      display: flex;
+      gap: 6px;
+    }
+    
+    .progress-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: all 0.3s;
+    }
+    
+    .progress-dot.active {
+      background: var(--primary);
+      transform: scale(1.2);
+    }
+    
+    .progress-dot.completed {
+      background: var(--pastel-mint);
+    }
+    
+    /* ======================================
+       NAVIGATION BUTTONS
+       ====================================== */
+    
+    .nav-buttons {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      gap: 16px;
+    }
+    
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 16px;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .nav-btn:hover {
+      transform: scale(1.05);
+    }
+    
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+    
+    .nav-btn.back {
+      background: var(--pastel-pink);
+      color: var(--foreground);
+    }
+    
+    .nav-btn.next {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    
+    .nav-btn.home {
+      background: var(--pastel-lavender);
+      color: var(--foreground);
+    }
+    
+    /* ======================================
+       WELCOME SCREEN
+       ====================================== */
+    
+    .welcome-screen {
+      background: linear-gradient(to bottom, var(--pastel-peach), var(--background), var(--pastel-lavender));
+    }
+    
+    .welcome-house {
+      position: relative;
+      width: 256px;
+      height: 256px;
+      margin: 0 auto 32px;
+    }
+    
+    .start-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      padding: 16px 40px;
+      border-radius: 20px;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s;
+    }
+    
+    .start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    
+    .floating-shape {
+      position: absolute;
+      animation: float 4s ease-in-out infinite;
+    }
+    
+    /* ======================================
+       SHAPE SCREENS
+       ====================================== */
+    
+    .shape-screen.triangle { background: linear-gradient(to bottom, hsla(0, 70%, 75%, 0.2), var(--background), hsla(340, 60%, 85%, 0.3)); }
+    .shape-screen.square { background: linear-gradient(to bottom, hsla(210, 70%, 75%, 0.2), var(--background), hsla(200, 70%, 85%, 0.3)); }
+    .shape-screen.rectangle { background: linear-gradient(to bottom, hsla(140, 50%, 70%, 0.2), var(--background), hsla(160, 50%, 85%, 0.3)); }
+    .shape-screen.circle { background: linear-gradient(to bottom, hsla(45, 80%, 75%, 0.2), var(--background), hsla(45, 80%, 88%, 0.3)); }
+    
+    .shape-title {
+      font-size: 48px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    
+    .shape-desc {
+      font-size: 18px;
+      color: var(--muted-foreground);
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    
+    .shape-animation {
+      position: relative;
+      width: 256px;
+      height: 256px;
+      margin: 0 auto 32px;
+    }
+    
+    .house-part-label {
+      position: absolute;
+      bottom: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      white-space: nowrap;
+    }
+    
+    .house-part-connection {
+      margin-top: 48px;
+      padding: 24px;
+      background: hsla(280, 50%, 85%, 0.3);
+      border-radius: 16px;
+      text-align: center;
+    }
+    
+    .house-part-connection p {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    
+    /* ======================================
+       COMPLETE HOUSE SCREEN
+       ====================================== */
+    
+    .complete-house-screen {
+      background: linear-gradient(to bottom, var(--pastel-blue), var(--background), var(--pastel-mint));
+    }
+    
+    .complete-house-illustration {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      margin: 32px auto;
+    }
+    
+    .sparkle {
+      position: absolute;
+      font-size: 24px;
+      animation: sparkle 1.5s ease-in-out infinite;
+    }
+    
+    .shape-labels {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 32px;
+    }
+    
+    .shape-label {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    
+    .shape-label.triangle { background: hsla(0, 70%, 75%, 0.3); }
+    .shape-label.square { background: hsla(210, 70%, 75%, 0.3); }
+    .shape-label.rectangle { background: hsla(140, 50%, 70%, 0.3); }
+    .shape-label.circle { background: hsla(45, 80%, 75%, 0.3); }
+    
+    /* ======================================
+       LEVEL SCREENS
+       ====================================== */
+    
+    .level-badge {
+      display: inline-block;
+      padding: 4px 16px;
+      background: hsla(280, 60%, 70%, 0.2);
+      color: var(--primary);
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    
+    .level-title {
+      font-size: 32px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    
+    .level-instruction {
+      font-size: 18px;
+      color: var(--muted-foreground);
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    
+    .activity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    
+    .activity-card {
+      padding: 24px;
+      border-radius: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    
+    .activity-card.triangle { background: hsla(0, 70%, 75%, 0.3); }
+    .activity-card.square { background: hsla(210, 70%, 75%, 0.3); }
+    .activity-card.rectangle { background: hsla(140, 50%, 70%, 0.3); }
+    .activity-card.circle { background: hsla(45, 80%, 75%, 0.3); }
+    
+    .activity-icon {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    
+    .activity-content {
+      flex: 1;
+    }
+    
+    .activity-shape {
+      font-size: 28px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    
+    .activity-text {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    /* Level 1 - Body */
+    .level1-screen {
+      background: linear-gradient(to bottom, hsla(340, 60%, 85%, 0.3), var(--background), hsla(280, 50%, 85%, 0.3));
+    }
+    
+    /* Level 2 - Drawing */
+    .level2-screen {
+      background: linear-gradient(to bottom, hsla(200, 70%, 85%, 0.3), var(--background), hsla(160, 50%, 85%, 0.3));
+    }
+    
+    .drawing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    
+    .drawing-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    }
+    
+    .drawing-shape {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .drawing-color {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .color-crayon {
+      width: 16px;
+      height: 32px;
+      border-radius: 4px 4px 0 0;
+    }
+    
+    .notebook-hint {
+      margin-top: 32px;
+      padding: 24px;
+      background: hsla(30, 30%, 95%, 0.5);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      text-align: center;
+      font-size: 18px;
+      color: var(--muted-foreground);
+    }
+    
+    /* Level 3 - Build */
+    .level3-screen {
+      background: linear-gradient(to bottom, hsla(160, 50%, 85%, 0.3), var(--background), hsla(20, 70%, 88%, 0.3));
+    }
+    
+    .build-illustration {
+      width: 256px;
+      height: 256px;
+      margin: 0 auto 32px;
+    }
+    
+    .build-steps {
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .build-step {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .step-number {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--pastel-lavender);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    
+    .step-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .step-icon {
+      font-size: 24px;
+    }
+    
+    .step-text {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .build-tip {
+      margin-top: 32px;
+      padding: 16px;
+      background: hsla(45, 80%, 88%, 0.3);
+      border-radius: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    
+    .tip-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    
+    .tip-text {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    /* Level 4 - Detective */
+    .level4-screen {
+      background: linear-gradient(to bottom, hsla(45, 80%, 88%, 0.3), var(--background), hsla(340, 60%, 85%, 0.3));
+    }
+    
+    .detective-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .detective-card {
+      padding: 24px;
+      border-radius: 16px;
+      text-align: center;
+      transition: transform 0.2s;
+      cursor: default;
+    }
+    
+    .detective-card:hover {
+      transform: scale(1.05);
+    }
+    
+    .detective-shape {
+      font-size: 40px;
+      display: block;
+      margin-bottom: 12px;
+    }
+    
+    .detective-text {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    
+    .detective-prompt {
+      margin-top: 32px;
+      padding: 24px;
+      background: hsla(280, 50%, 85%, 0.4);
+      border-radius: 16px;
+      text-align: center;
+    }
+    
+    .prompt-icon {
+      font-size: 32px;
+      display: block;
+      margin-bottom: 12px;
+      animation: gentleBounce 2s ease-in-out infinite;
+    }
+    
+    .prompt-text {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    
+    .example-objects {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+    
+    /* ======================================
+       TEACHER GUIDELINES
+       ====================================== */
+    
+    .teacher-screen {
+      background: linear-gradient(to bottom, hsla(280, 50%, 85%, 0.3), var(--background), hsla(200, 70%, 85%, 0.3));
+      padding-top: 80px;
+    }
+    
+    .teacher-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 16px;
+      background: hsla(280, 60%, 70%, 0.2);
+      color: var(--primary);
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    
+    .collapsible-section {
+      background: var(--card);
+      border-radius: 16px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .collapsible-header {
+      width: 100%;
+      padding: 16px;
+      background: hsla(280, 50%, 85%, 0.3);
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .collapsible-header:hover {
+      background: hsla(280, 50%, 85%, 0.5);
+    }
+    
+    .collapsible-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    
+    .collapsible-icon {
+      font-size: 20px;
+    }
+    
+    .chevron {
+      transition: transform 0.3s;
+    }
+    
+    .collapsible-section.open .chevron {
+      transform: rotate(180deg);
+    }
+    
+    .collapsible-content {
+      display: none;
+      padding: 16px;
+    }
+    
+    .collapsible-section.open .collapsible-content {
+      display: block;
+      animation: fadeInUp 0.3s ease-out;
+    }
+    
+    .guideline-box {
+      background: hsla(160, 50%, 85%, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    
+    .guideline-list {
+      list-style: none;
+      margin-top: 12px;
+    }
+    
+    .guideline-list li {
+      padding: 4px 0;
+      color: var(--muted-foreground);
+    }
+    
+    .questions-list {
+      list-style: none;
+    }
+    
+    .questions-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 0;
+    }
+    
+    .adaptation-box {
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    
+    .adaptation-box.shy { background: hsla(340, 60%, 85%, 0.3); }
+    .adaptation-box.mixed { background: hsla(200, 70%, 85%, 0.3); }
+    .adaptation-box.limited { background: hsla(45, 80%, 88%, 0.3); }
+    
+    .adaptation-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .adaptation-text {
+      color: var(--muted-foreground);
+    }
+    
+    .trauma-box {
+      background: hsla(20, 70%, 88%, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    
+    .trauma-list {
+      list-style: none;
+    }
+    
+    .trauma-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 0;
+    }
+    
+    /* ======================================
+       RESPONSIVE DESIGN
+       ====================================== */
+    
+    @media (max-width: 768px) {
+      .content-card {
+        padding: 24px 16px;
+      }
+      
+      .shape-title, .level-title {
+        font-size: 28px;
+      }
+      
+      .drawing-grid, .detective-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .activity-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .progress-indicator {
+        font-size: 12px;
+        padding: 6px 12px;
+      }
+      
+      .nav-btn {
+        padding: 12px 20px;
+        font-size: 14px;
+      }
+      
+      .global-controls {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        max-width: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================
+       GLOBAL CONTROLS
+       ====================================== -->
+  
+  <!-- Language Selector -->
+  <div class="global-controls" id="languageControls">
+    <button class="language-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+    <button class="language-btn" data-lang="si" onclick="setLanguage('si')">සිං</button>
+    <button class="language-btn" data-lang="ta" onclick="setLanguage('ta')">தமிழ்</button>
+  </div>
+  
+  <!-- Sound Toggle -->
+  <div class="sound-toggle">
+    <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔇 <span data-i18n="soundOff">Sound Off</span></button>
+  </div>
+  
+  <!-- Progress Indicator -->
+  <div class="progress-indicator" id="progressIndicator" style="display: none;">
+    <span id="sectionName"></span>
+    <div class="progress-dots" id="progressDots"></div>
+    <span id="progressText"></span>
+  </div>
+  
+  <!-- Navigation Buttons -->
+  <div class="nav-buttons" id="navButtons" style="display: none;">
+    <button class="nav-btn home" id="homeBtn" onclick="goHome()" style="display: none;">🏠 <span data-i18n="home">Home</span></button>
+    <button class="nav-btn back" id="backBtn" onclick="goBack()">◀ <span data-i18n="back">Back</span></button>
+    <button class="nav-btn next" id="nextBtn" onclick="goNext()"><span data-i18n="next">Next</span> ▶</button>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 1: WELCOME
+       ====================================== -->
+  <div class="screen welcome-screen active" id="screen-welcome">
+    <div class="content-card text-center animate-fade-in">
+      <!-- Incomplete house illustration -->
+      <div class="welcome-house">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <!-- House base - dashed -->
+          <rect x="40" y="100" width="120" height="80" fill="var(--house-wall)" stroke="var(--border)" stroke-width="2" stroke-dasharray="8 4" class="animate-pulse"/>
+          
+          <!-- Missing roof outline -->
+          <polygon points="100,30 30,100 170,100" fill="none" stroke="var(--border)" stroke-width="2" stroke-dasharray="8 4" class="animate-pulse"/>
+          
+          <!-- Missing window outline -->
+          <rect x="55" y="115" width="35" height="35" fill="none" stroke="var(--border)" stroke-width="2" stroke-dasharray="6 3"/>
+          
+          <!-- Missing door outline -->
+          <rect x="110" y="120" width="35" height="60" fill="none" stroke="var(--border)" stroke-width="2" stroke-dasharray="6 3"/>
+          
+          <!-- Question marks -->
+          <text x="100" y="70" text-anchor="middle" fill="var(--muted-foreground)" font-size="24" font-weight="bold">?</text>
+          <text x="72" y="138" text-anchor="middle" fill="var(--muted-foreground)" font-size="14" font-weight="bold">?</text>
+          <text x="127" y="155" text-anchor="middle" fill="var(--muted-foreground)" font-size="14" font-weight="bold">?</text>
+        </svg>
+        
+        <!-- Floating shapes -->
+        <div class="floating-shape" style="top: 0; right: 0; width: 32px; height: 32px; animation-delay: 0s;">
+          <div style="width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent; border-bottom: 28px solid var(--shape-triangle); opacity: 0.6;"></div>
+        </div>
+        <div class="floating-shape" style="bottom: 16px; left: 0; width: 24px; height: 24px; background: var(--shape-square); border-radius: 4px; opacity: 0.6; animation-delay: 0.5s;"></div>
+        <div class="floating-shape" style="top: 33%; left: 0; width: 24px; height: 24px; background: var(--shape-circle); border-radius: 50%; opacity: 0.6; animation-delay: 1s;"></div>
+      </div>
+      
+      <h1 style="font-size: 32px; font-weight: 800; margin-bottom: 16px; line-height: 1.2;" data-i18n="welcomeTitle">Let's help build a happy house again!</h1>
+      
+      <p style="font-size: 20px; color: var(--muted-foreground); margin-bottom: 32px;" data-i18n="welcomeSubtitle">Learn shapes and colors together</p>
+      
+      <button class="start-btn" onclick="startActivity()">
+        🏠 <span data-i18n="startButton">Start</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 2: TRIANGLE
+       ====================================== -->
+  <div class="screen shape-screen triangle" id="screen-triangle">
+    <div class="content-card">
+      <h1 class="shape-title animate-fade-in" data-i18n="triangle">Triangle</h1>
+      <p class="shape-desc animate-fade-in" style="animation-delay: 0.2s;" data-i18n="triangleDesc">A triangle has 3 sides and 3 corners</p>
+      
+      <div class="shape-animation" id="triangleAnimation">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <line id="tri-line1" x1="30" y1="170" x2="170" y2="170" stroke="var(--shape-triangle)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <line id="tri-line2" x1="30" y1="170" x2="100" y2="30" stroke="var(--shape-triangle)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <line id="tri-line3" x1="100" y1="30" x2="170" y2="170" stroke="var(--shape-triangle)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <polygon id="tri-fill" points="100,30 30,170 170,170" fill="var(--shape-triangle)" opacity="0"/>
+        </svg>
+        <div class="house-part-label" style="opacity: 0; color: var(--house-roof);" id="triangleLabel">🏠 <span data-i18n="roof">Roof</span></div>
+      </div>
+      
+      <div class="house-part-connection animate-fade-in" style="animation-delay: 2s; opacity: 0;" id="triangleConnection">
+        <p data-i18n="triangleHousePart">The triangle becomes the roof!</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 3: SQUARE
+       ====================================== -->
+  <div class="screen shape-screen square" id="screen-square">
+    <div class="content-card">
+      <h1 class="shape-title animate-fade-in" data-i18n="square">Square</h1>
+      <p class="shape-desc animate-fade-in" style="animation-delay: 0.2s;" data-i18n="squareDesc">A square has 4 equal sides</p>
+      
+      <div class="shape-animation" id="squareAnimation">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <line id="sq-line1" x1="30" y1="30" x2="170" y2="30" stroke="var(--shape-square)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <line id="sq-line2" x1="170" y1="30" x2="170" y2="170" stroke="var(--shape-square)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <line id="sq-line3" x1="170" y1="170" x2="30" y2="170" stroke="var(--shape-square)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <line id="sq-line4" x1="30" y1="170" x2="30" y2="30" stroke="var(--shape-square)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <rect id="sq-fill" x="30" y="30" width="140" height="140" fill="var(--shape-square)" opacity="0"/>
+        </svg>
+        <div class="house-part-label" style="opacity: 0; color: var(--house-window);" id="squareLabel">🪟 <span data-i18n="window">Window</span></div>
+      </div>
+      
+      <div class="house-part-connection animate-fade-in" style="animation-delay: 2s; opacity: 0;" id="squareConnection">
+        <p data-i18n="squareHousePart">The square becomes a window!</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 4: RECTANGLE
+       ====================================== -->
+  <div class="screen shape-screen rectangle" id="screen-rectangle">
+    <div class="content-card">
+      <h1 class="shape-title animate-fade-in" data-i18n="rectangle">Rectangle</h1>
+      <p class="shape-desc animate-fade-in" style="animation-delay: 0.2s;" data-i18n="rectangleDesc">A rectangle has 2 long sides and 2 short sides</p>
+      
+      <div class="shape-animation" id="rectangleAnimation">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <line id="rect-line1" x1="60" y1="30" x2="140" y2="30" stroke="var(--shape-rectangle)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <line id="rect-line2" x1="140" y1="30" x2="140" y2="170" stroke="var(--shape-rectangle)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <line id="rect-line3" x1="140" y1="170" x2="60" y2="170" stroke="var(--shape-rectangle)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <line id="rect-line4" x1="60" y1="170" x2="60" y2="30" stroke="var(--shape-rectangle)" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <rect id="rect-fill" x="60" y="30" width="80" height="140" fill="var(--shape-rectangle)" opacity="0"/>
+        </svg>
+        <div class="house-part-label" style="opacity: 0; color: var(--house-door);" id="rectangleLabel">🚪 <span data-i18n="door">Door</span></div>
+      </div>
+      
+      <div class="house-part-connection animate-fade-in" style="animation-delay: 2s; opacity: 0;" id="rectangleConnection">
+        <p data-i18n="rectangleHousePart">The rectangle becomes the door!</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 5: CIRCLE
+       ====================================== -->
+  <div class="screen shape-screen circle" id="screen-circle">
+    <div class="content-card">
+      <h1 class="shape-title animate-fade-in" data-i18n="circle">Circle</h1>
+      <p class="shape-desc animate-fade-in" style="animation-delay: 0.2s;" data-i18n="circleDesc">A circle is round with no corners</p>
+      
+      <div class="shape-animation" id="circleAnimation">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <circle id="circle-outline" cx="100" cy="100" r="70" fill="none" stroke="var(--shape-circle)" stroke-width="8" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="440" style="transform: rotate(-90deg); transform-origin: center;"/>
+          <circle id="circle-fill" cx="100" cy="100" r="70" fill="var(--shape-circle)" opacity="0"/>
+          <!-- Sun rays -->
+          <g id="sun-rays" opacity="0"></g>
+        </svg>
+        <div class="house-part-label" style="opacity: 0; color: var(--house-sun);" id="circleLabel">☀️ <span data-i18n="sun">Sun</span></div>
+      </div>
+      
+      <div class="house-part-connection animate-fade-in" style="animation-delay: 2s; opacity: 0;" id="circleConnection">
+        <p data-i18n="circleHousePart">The circle becomes the sun!</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 6: COMPLETE HOUSE
+       ====================================== -->
+  <div class="screen complete-house-screen" id="screen-complete">
+    <div class="content-card" style="text-align: center;">
+      <h1 class="shape-title animate-fade-in" data-i18n="completeHouseTitle">We built a happy house!</h1>
+      <p class="shape-desc animate-fade-in" style="animation-delay: 0.2s;" data-i18n="completeHouseDesc">Look at all the shapes working together</p>
+      
+      <div class="complete-house-illustration" id="completeHouseIllustration">
+        <svg viewBox="0 0 300 280" width="100%" height="100%">
+          <!-- Sun -->
+          <g id="house-sun" opacity="0">
+            <circle cx="250" cy="50" r="30" fill="var(--shape-circle)"/>
+            <line x1="250" y1="0" x2="250" y2="-10" stroke="var(--shape-circle)" stroke-width="3" stroke-linecap="round" transform="translate(0, 50)"/>
+            <line x1="271" y1="29" x2="281" y2="19" stroke="var(--shape-circle)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="280" y1="50" x2="290" y2="50" stroke="var(--shape-circle)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="271" y1="71" x2="281" y2="81" stroke="var(--shape-circle)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="229" y1="29" x2="219" y2="19" stroke="var(--shape-circle)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="220" y1="50" x2="210" y2="50" stroke="var(--shape-circle)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="229" y1="71" x2="219" y2="81" stroke="var(--shape-circle)" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          
+          <!-- Wall -->
+          <rect id="house-wall" x="50" y="120" width="200" height="140" fill="var(--house-wall)" stroke="var(--border)" stroke-width="2" opacity="0"/>
+          
+          <!-- Roof -->
+          <polygon id="house-roof" points="150,30 30,120 270,120" fill="var(--shape-triangle)" stroke="var(--border)" stroke-width="2" opacity="0"/>
+          
+          <!-- Window -->
+          <g id="house-window" opacity="0">
+            <rect x="75" y="150" width="50" height="50" fill="var(--shape-square)" stroke="var(--border)" stroke-width="2"/>
+            <line x1="100" y1="150" x2="100" y2="200" stroke="var(--border)" stroke-width="2"/>
+            <line x1="75" y1="175" x2="125" y2="175" stroke="var(--border)" stroke-width="2"/>
+          </g>
+          
+          <!-- Door -->
+          <g id="house-door" opacity="0">
+            <rect x="175" y="160" width="50" height="100" fill="var(--shape-rectangle)" stroke="var(--border)" stroke-width="2"/>
+            <circle cx="215" cy="210" r="4" fill="var(--border)"/>
+          </g>
+          
+          <!-- Grass -->
+          <rect x="0" y="260" width="300" height="20" fill="var(--pastel-mint)"/>
+        </svg>
+        
+        <!-- Sparkles -->
+        <span class="sparkle" style="top: 16px; left: 32px; animation-delay: 0s;">✨</span>
+        <span class="sparkle" style="top: 48px; right: 48px; animation-delay: 0.3s;">✨</span>
+        <span class="sparkle" style="bottom: 80px; left: 16px; animation-delay: 0.6s;">✨</span>
+      </div>
+      
+      <div class="shape-labels" id="shapeLabels" style="opacity: 0;">
+        <span class="shape-label triangle">🔺 <span data-i18n="triangle">Triangle</span> = <span data-i18n="roof">Roof</span></span>
+        <span class="shape-label square">🟦 <span data-i18n="square">Square</span> = <span data-i18n="window">Window</span></span>
+        <span class="shape-label rectangle">🟩 <span data-i18n="rectangle">Rectangle</span> = <span data-i18n="door">Door</span></span>
+        <span class="shape-label circle">🟡 <span data-i18n="circle">Circle</span> = <span data-i18n="sun">Sun</span></span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 7: LEVEL 1 - BODY
+       ====================================== -->
+  <div class="screen level1-screen" id="screen-level1">
+    <div class="content-card">
+      <div style="text-align: center;">
+        <span class="level-badge"><span data-i18n="level">Level</span> 1</span>
+        <h1 class="level-title animate-fade-in" data-i18n="level1Title">Make Shapes with Your Body!</h1>
+        <p class="level-instruction animate-fade-in" style="animation-delay: 0.1s;" data-i18n="level1Instruction">Teacher says:</p>
+      </div>
+      
+      <div class="activity-grid">
+        <div class="activity-card triangle animate-fade-in" style="animation-delay: 0.2s;">
+          <div class="activity-icon">🙌</div>
+          <div class="activity-content">
+            <span class="activity-shape">🔺</span>
+            <p class="activity-text" data-i18n="level1Triangle">Make a triangle with your hands above your head!</p>
+          </div>
+        </div>
+        
+        <div class="activity-card square animate-fade-in" style="animation-delay: 0.3s;">
+          <div class="activity-icon">👥</div>
+          <div class="activity-content">
+            <span class="activity-shape">🟦</span>
+            <p class="activity-text" data-i18n="level1Square">Stand with a friend and make a square together!</p>
+          </div>
+        </div>
+        
+        <div class="activity-card rectangle animate-fade-in" style="animation-delay: 0.4s;">
+          <div class="activity-icon">🤸</div>
+          <div class="activity-content">
+            <span class="activity-shape">🟩</span>
+            <p class="activity-text" data-i18n="level1Rectangle">Stretch your arms wide to make a rectangle!</p>
+          </div>
+        </div>
+        
+        <div class="activity-card circle animate-fade-in" style="animation-delay: 0.5s;">
+          <div class="activity-icon">👥</div>
+          <div class="activity-content">
+            <span class="activity-shape">🟡</span>
+            <p class="activity-text" data-i18n="level1Circle">Hold hands in a group and make a big circle!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 8: LEVEL 2 - DRAWING
+       ====================================== -->
+  <div class="screen level2-screen" id="screen-level2">
+    <div class="content-card">
+      <div style="text-align: center;">
+        <span class="level-badge"><span data-i18n="level">Level</span> 2</span>
+        <h1 class="level-title animate-fade-in" data-i18n="level2Title">Draw in Your Notebook</h1>
+        <p class="level-instruction animate-fade-in" style="animation-delay: 0.1s;">✏️ <span data-i18n="level2Instruction">Draw each shape with its color:</span></p>
+      </div>
+      
+      <div class="drawing-grid">
+        <div class="drawing-card animate-fade-in" style="animation-delay: 0.2s;">
+          <div class="drawing-shape">
+            <div style="width: 0; height: 0; border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 70px solid var(--shape-triangle);"></div>
+          </div>
+          <div class="drawing-color">
+            <div class="color-crayon" style="background: var(--shape-triangle);"></div>
+            <span style="font-weight: 700;" data-i18n="level2TriangleColor">Triangle - Red</span>
+          </div>
+        </div>
+        
+        <div class="drawing-card animate-fade-in" style="animation-delay: 0.3s;">
+          <div class="drawing-shape">
+            <div style="width: 64px; height: 64px; background: var(--shape-square); border-radius: 4px;"></div>
+          </div>
+          <div class="drawing-color">
+            <div class="color-crayon" style="background: var(--shape-square);"></div>
+            <span style="font-weight: 700;" data-i18n="level2SquareColor">Square - Blue</span>
+          </div>
+        </div>
+        
+        <div class="drawing-card animate-fade-in" style="animation-delay: 0.4s;">
+          <div class="drawing-shape">
+            <div style="width: 48px; height: 80px; background: var(--shape-rectangle); border-radius: 4px;"></div>
+          </div>
+          <div class="drawing-color">
+            <div class="color-crayon" style="background: var(--shape-rectangle);"></div>
+            <span style="font-weight: 700;" data-i18n="level2RectangleColor">Rectangle - Green</span>
+          </div>
+        </div>
+        
+        <div class="drawing-card animate-fade-in" style="animation-delay: 0.5s;">
+          <div class="drawing-shape">
+            <div style="width: 64px; height: 64px; background: var(--shape-circle); border-radius: 50%;"></div>
+          </div>
+          <div class="drawing-color">
+            <div class="color-crayon" style="background: var(--shape-circle);"></div>
+            <span style="font-weight: 700;" data-i18n="level2CircleColor">Circle - Yellow</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="notebook-hint animate-fade-in" style="animation-delay: 0.6s;">
+        📓 <span data-i18n="notebookHint">Draw these shapes in your notebook!</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 9: LEVEL 3 - BUILD
+       ====================================== -->
+  <div class="screen level3-screen" id="screen-level3">
+    <div class="content-card">
+      <div style="text-align: center;">
+        <span class="level-badge"><span data-i18n="level">Level</span> 3</span>
+        <h1 class="level-title animate-fade-in" data-i18n="level3Title">Build Your Own House!</h1>
+        <p class="level-instruction animate-fade-in" style="animation-delay: 0.1s;" data-i18n="level3Instruction">Use paper shapes to build a house:</p>
+      </div>
+      
+      <div class="build-illustration animate-fade-in" style="animation-delay: 0.2s;">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+          <rect x="30" y="90" width="140" height="100" fill="var(--house-wall)" stroke="var(--border)" stroke-width="2"/>
+          <polygon points="100,20 20,90 180,90" fill="var(--shape-triangle)" stroke="var(--border)" stroke-width="2"/>
+          <rect x="50" y="110" width="40" height="40" fill="var(--shape-square)" stroke="var(--border)" stroke-width="2"/>
+          <rect x="110" y="120" width="40" height="70" fill="var(--shape-rectangle)" stroke="var(--border)" stroke-width="2"/>
+          <!-- Glue drops -->
+          <circle cx="60" cy="95" r="4" fill="var(--muted-foreground)" opacity="0.3"/>
+          <circle cx="140" cy="95" r="4" fill="var(--muted-foreground)" opacity="0.3"/>
+        </svg>
+      </div>
+      
+      <div class="build-steps">
+        <div class="build-step animate-fade-in" style="animation-delay: 0.3s;">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <span class="step-icon">✂️</span>
+            <p class="step-text" data-i18n="level3Step1">Cut out shapes from colored paper</p>
+          </div>
+        </div>
+        
+        <div class="build-step animate-fade-in" style="animation-delay: 0.4s;">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <span class="step-icon">👥</span>
+            <p class="step-text" data-i18n="level3Step2">Work with a partner</p>
+          </div>
+        </div>
+        
+        <div class="build-step animate-fade-in" style="animation-delay: 0.5s;">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <span class="step-icon">🏠</span>
+            <p class="step-text" data-i18n="level3Step3">Glue the shapes to make a house</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="build-tip animate-fade-in" style="animation-delay: 0.6s;">
+        <span class="tip-icon">💡</span>
+        <p class="tip-text" data-i18n="level3Tip">Be creative! Add more shapes if you want!</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 10: LEVEL 4 - DETECTIVE
+       ====================================== -->
+  <div class="screen level4-screen" id="screen-level4">
+    <div class="content-card">
+      <div style="text-align: center;">
+        <span class="level-badge"><span data-i18n="level">Level</span> 4</span>
+        <h1 class="level-title animate-fade-in">🔍 <span data-i18n="level4Title">Shape Detective Game</span></h1>
+        <p class="level-instruction animate-fade-in" style="animation-delay: 0.1s;">👁️ <span data-i18n="level4Instruction">Look around the room and find:</span></p>
+      </div>
+      
+      <div class="detective-grid">
+        <div class="detective-card rectangle animate-fade-in" style="animation-delay: 0.2s;">
+          <span class="detective-shape">🟩</span>
+          <p class="detective-text" data-i18n="level4Find1">Something that is a rectangle</p>
+        </div>
+        
+        <div class="detective-card circle animate-fade-in" style="animation-delay: 0.3s;">
+          <span class="detective-shape">🟡</span>
+          <p class="detective-text" data-i18n="level4Find2">Something that is a circle</p>
+        </div>
+        
+        <div class="detective-card square animate-fade-in" style="animation-delay: 0.4s;">
+          <span class="detective-shape">🟦</span>
+          <p class="detective-text" data-i18n="level4Find3">Something that is a square</p>
+        </div>
+        
+        <div class="detective-card triangle animate-fade-in" style="animation-delay: 0.5s;">
+          <span class="detective-shape">🔺</span>
+          <p class="detective-text" data-i18n="level4Find4">Something that is a triangle</p>
+        </div>
+      </div>
+      
+      <div class="detective-prompt animate-fade-in" style="animation-delay: 0.6s;">
+        <span class="prompt-icon">👆</span>
+        <p class="prompt-text" data-i18n="level4Prompt">Point to it and tell your teacher!</p>
+      </div>
+      
+      <div class="example-objects animate-fade-in" style="animation-delay: 0.7s;">
+        <span>📚 <span data-i18n="exampleBook">Book</span></span>
+        <span>🚪 <span data-i18n="door">Door</span></span>
+        <span>⏰ <span data-i18n="exampleClock">Clock</span></span>
+        <span>🪟 <span data-i18n="window">Window</span></span>
+        <span>📱 <span data-i18n="examplePhone">Phone</span></span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       SCREEN 11: TEACHER GUIDELINES
+       ====================================== -->
+  <div class="screen teacher-screen" id="screen-teacher">
+    <div class="content-card" style="max-width: 800px;">
+      <div style="text-align: center;">
+        <span class="teacher-badge">📚 <span data-i18n="teacherBadge">For Teachers</span></span>
+        <h1 class="level-title animate-fade-in" data-i18n="teacherGuidelinesTitle">Teacher Guidelines</h1>
+      </div>
+      
+      <div style="margin-top: 32px;">
+        <!-- Time per Activity -->
+        <div class="collapsible-section open" id="section-time">
+          <button class="collapsible-header" onclick="toggleSection('section-time')">
+            <span class="collapsible-title">
+              <span class="collapsible-icon">⏱️</span>
+              <span data-i18n="timePerActivity">Time per Activity</span>
+            </span>
+            <span class="chevron">▼</span>
+          </button>
+          <div class="collapsible-content">
+            <div class="guideline-box">
+              <p style="font-weight: 700; font-size: 18px;" data-i18n="guidelineTime">3-5 minutes per activity</p>
+              <ul class="guideline-list">
+                <li>• <span data-i18n="timeShapeAnimations">Shape animations: 2-3 minutes each</span></li>
+                <li>• <span data-i18n="timeLevel1">Level 1 (Body): 5 minutes</span></li>
+                <li>• <span data-i18n="timeLevel2">Level 2 (Drawing): 5-8 minutes</span></li>
+                <li>• <span data-i18n="timeLevel3">Level 3 (Building): 10-15 minutes</span></li>
+                <li>• <span data-i18n="timeLevel4">Level 4 (Detective): 5 minutes</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Suggested Questions -->
+        <div class="collapsible-section" id="section-questions">
+          <button class="collapsible-header" onclick="toggleSection('section-questions')">
+            <span class="collapsible-title">
+              <span class="collapsible-icon">❓</span>
+              <span data-i18n="suggestedQuestions">Suggested Questions</span>
+            </span>
+            <span class="chevron">▼</span>
+          </button>
+          <div class="collapsible-content">
+            <ul class="questions-list">
+              <li><span style="color: var(--primary);">❓</span> <span data-i18n="question1">What shape is the roof?</span></li>
+              <li><span style="color: var(--primary);">❓</span> <span data-i18n="question2">How many corners does a triangle have?</span></li>
+              <li><span style="color: var(--primary);">❓</span> <span data-i18n="question3">What color is the door?</span></li>
+              <li><span style="color: var(--primary);">❓</span> <span data-i18n="question4">Can you find a circle in our classroom?</span></li>
+              <li><span style="color: var(--primary);">❓</span> <span data-i18n="question5">What shapes can you see in a house?</span></li>
+            </ul>
+          </div>
+        </div>
+        
+        <!-- Adaptations -->
+        <div class="collapsible-section" id="section-adaptations">
+          <button class="collapsible-header" onclick="toggleSection('section-adaptations')">
+            <span class="collapsible-title">
+              <span class="collapsible-icon">👥</span>
+              <span data-i18n="adaptations">Adaptations</span>
+            </span>
+            <span class="chevron">▼</span>
+          </button>
+          <div class="collapsible-content">
+            <div class="adaptation-box shy">
+              <p class="adaptation-title">👧 <span data-i18n="adaptationShyTitle">Shy Children</span></p>
+              <p class="adaptation-text" data-i18n="guidelineShyChildren">For shy children: Let them participate at their own pace. Praise any effort.</p>
+            </div>
+            <div class="adaptation-box mixed">
+              <p class="adaptation-title">👦👧 <span data-i18n="adaptationMixedTitle">Mixed Ages</span></p>
+              <p class="adaptation-text" data-i18n="guidelineMixedAges">For mixed ages: Pair older children with younger ones to help.</p>
+            </div>
+            <div class="adaptation-box limited">
+              <p class="adaptation-title">📦 <span data-i18n="adaptationLimitedTitle">Limited Materials</span></p>
+              <p class="adaptation-text" data-i18n="guidelineLimitedMaterials">Limited materials: Use hands, bodies, or found objects instead of paper.</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Trauma-Sensitive Notes -->
+        <div class="collapsible-section open" id="section-trauma">
+          <button class="collapsible-header" onclick="toggleSection('section-trauma')">
+            <span class="collapsible-title">
+              <span class="collapsible-icon">💜</span>
+              <span data-i18n="traumaSensitiveNotes">Trauma-Sensitive Notes</span>
+            </span>
+            <span class="chevron">▼</span>
+          </button>
+          <div class="collapsible-content">
+            <div class="trauma-box">
+              <ul class="trauma-list">
+                <li><span>💜</span> <span data-i18n="traumaNote1">Praise effort, not just results</span></li>
+                <li><span>💜</span> <span data-i18n="traumaNote2">Avoid competition between children</span></li>
+                <li><span>💜</span> <span data-i18n="traumaNote3">Use a calm, gentle voice</span></li>
+                <li><span>💜</span> <span data-i18n="traumaNote4">Allow children to opt out of activities</span></li>
+                <li><span>💜</span> <span data-i18n="traumaNote5">Celebrate all attempts equally</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ======================================
+       JAVASCRIPT
+       ====================================== -->
+  <script>
+
+    // ======================================
+    // TRANSLATIONS
+    // ======================================
+    const translations = {
+      en: {
+        welcomeTitle: "Let's help build a happy house again!",
+        welcomeSubtitle: "Learn shapes and colors together",
+        startButton: "Start",
+        next: "Next",
+        back: "Back",
+        home: "Home",
+        triangle: "Triangle",
+        square: "Square",
+        rectangle: "Rectangle",
+        circle: "Circle",
+        triangleDesc: "A triangle has 3 sides and 3 corners",
+        squareDesc: "A square has 4 equal sides",
+        rectangleDesc: "A rectangle has 2 long sides and 2 short sides",
+        circleDesc: "A circle is round with no corners",
+        roof: "Roof",
+        window: "Window",
+        door: "Door",
+        sun: "Sun",
+        triangleHousePart: "The triangle becomes the roof!",
+        squareHousePart: "The square becomes a window!",
+        rectangleHousePart: "The rectangle becomes the door!",
+        circleHousePart: "The circle becomes the sun!",
+        completeHouseTitle: "We built a happy house!",
+        completeHouseDesc: "Look at all the shapes working together",
+        letsLearnMore: "Now let's learn more!",
+        level1Title: "Make Shapes with Your Body!",
+        level1Instruction: "Teacher says:",
+        level1Triangle: "Make a triangle with your hands above your head!",
+        level1Square: "Stand with a friend and make a square together!",
+        level1Rectangle: "Stretch your arms wide to make a rectangle!",
+        level1Circle: "Hold hands in a group and make a big circle!",
+        level2Title: "Draw in Your Notebook",
+        level2Instruction: "Draw each shape with its color:",
+        level2TriangleColor: "Triangle - Red",
+        level2SquareColor: "Square - Blue",
+        level2RectangleColor: "Rectangle - Green",
+        level2CircleColor: "Circle - Yellow",
+        level3Title: "Build Your Own House!",
+        level3Instruction: "Use paper shapes to build a house:",
+        level3Step1: "Cut out shapes from colored paper",
+        level3Step2: "Work with a partner",
+        level3Step3: "Glue the shapes to make a house",
+        level3Tip: "Be creative! Add more shapes if you want!",
+        level4Title: "Shape Detective Game",
+        level4Instruction: "Look around the room and find:",
+        level4Find1: "Something that is a rectangle",
+        level4Find2: "Something that is a circle",
+        level4Find3: "Something that is a square",
+        level4Find4: "Something that is a triangle",
+        level4Prompt: "Point to it and tell your teacher!",
+        teacherGuidelinesTitle: "Teacher Guidelines",
+        suggestedQuestions: "Suggested Questions",
+        timePerActivity: "Time per Activity",
+        adaptations: "Adaptations",
+        traumaSensitiveNotes: "Trauma-Sensitive Notes",
+        guidelineTime: "3-5 minutes per activity",
+        guidelineShyChildren: "For shy children: Let them participate at their own pace. Praise any effort.",
+        guidelineMixedAges: "For mixed ages: Pair older children with younger ones to help.",
+        guidelineLimitedMaterials: "Limited materials: Use hands, bodies, or found objects instead of paper.",
+        traumaNote1: "Praise effort, not just results",
+        traumaNote2: "Avoid competition between children",
+        traumaNote3: "Use a calm, gentle voice",
+        traumaNote4: "Allow children to opt out of activities",
+        traumaNote5: "Celebrate all attempts equally",
+        question1: "What shape is the roof?",
+        question2: "How many corners does a triangle have?",
+        question3: "What color is the door?",
+        question4: "Can you find a circle in our classroom?",
+        question5: "What shapes can you see in a house?",
+        level: "Level",
+        notebookHint: "Draw these shapes in your notebook!",
+        teacherBadge: "For Teachers",
+        timeShapeAnimations: "Shape animations: 2-3 minutes each",
+        timeLevel1: "Level 1 (Body): 5 minutes",
+        timeLevel2: "Level 2 (Drawing): 5-8 minutes",
+        timeLevel3: "Level 3 (Building): 10-15 minutes",
+        timeLevel4: "Level 4 (Detective): 5 minutes",
+        adaptationShyTitle: "Shy Children",
+        adaptationMixedTitle: "Mixed Ages",
+        adaptationLimitedTitle: "Limited Materials",
+        exampleBook: "Book",
+        exampleDoor: "Door",
+        exampleClock: "Clock",
+        exampleWindow: "Window",
+        examplePhone: "Phone",
+        soundOn: "Sound On",
+        soundOff: "Sound Off"
+},
+      si: {
+        welcomeTitle: "අපි එකට සතුටු ගෙයක් නැවත ගොඩනගමු!",
+        welcomeSubtitle: "ආකාර සහ වර්ණ එකට ඉගෙන ගනිමු",
+        startButton: "ආරම්භ කරන්න",
+        next: "ඊළඟට",
+        back: "ආපසු",
+        home: "මුල් පිටුව",
+
+        triangle: "ත්‍රිකෝණය",
+        square: "චතුරස්‍රය",
+        rectangle: "ආයතය",
+        circle: "වෘත්තය",
+
+        triangleDesc: "ත්‍රිකෝණයකට පැති 3ක් සහ කෝණ 3ක් ඇත",
+        squareDesc: "චතුරස්‍රයකට සමාන පැති 4ක් ඇත",
+        rectangleDesc: "ආයතයකට දිග පැති 2ක් සහ කෙටි පැති 2ක් ඇත",
+        circleDesc: "වෘත්තයක් වටකුරු වන අතර කෝණ නැත",
+
+        roof: "වහලය",
+        window: "ජනේලය",
+        door: "දොර",
+        sun: "සූර්යයා",
+
+        triangleHousePart: "ත්‍රිකෝණය වහලය වේ!",
+        squareHousePart: "චතුරස්‍රය ජනේලයක් වේ!",
+        rectangleHousePart: "ආයතය දොරක් වේ!",
+        circleHousePart: "වෘත්තය සූර්යයා වේ!",
+
+        completeHouseTitle: "අපි සතුටු ගෙයක් ගොඩනැගුවා!",
+        completeHouseDesc: "සියලු ආකාර එකට ක්‍රියා කරන ආකාරය බලන්න",
+
+        letsLearnMore: "දැන් තවත් ඉගෙන ගනිමු!",
+
+        level1Title: "ඔබේ ශරීරයෙන් ආකාර සාදන්න!",
+        level1Instruction: "ගුරුතුමා / ගුරුමිය කියයි:",
+        level1Triangle: "ඔබේ අත් හිසට ඉහළින් තබා ත්‍රිකෝණයක් සාදන්න!",
+        level1Square: "යහළුවෙකු සමඟ සිට චතුරස්‍රයක් සාදන්න!",
+        level1Rectangle: "ඔබේ අත් දිගට දිග හැර ආයතයක් සාදන්න!",
+        level1Circle: "කණ්ඩායමක් ලෙස අත් අල්ලා විශාල වෘත්තයක් සාදන්න!",
+
+        level2Title: "ඔබගේ පොතේ ඇඳීම",
+        level2Instruction: "එක් එක් ආකාරය එයට අදාළ වර්ණයෙන් ඇඳන්න:",
+        level2TriangleColor: "ත්‍රිකෝණය - රතු",
+        level2SquareColor: "චතුරස්‍රය - නිල්",
+        level2RectangleColor: "ආයතය - කොළ",
+        level2CircleColor: "වෘත්තය - කහ",
+
+        level3Title: "ඔබේම ගෙයක් සාදන්න!",
+        level3Instruction: "කඩදාසි ආකාර භාවිතා කර ගෙයක් සාදන්න:",
+        level3Step1: "වර්ණ කඩදාසි වලින් ආකාර කපා ගන්න",
+        level3Step2: "යහළුවෙකු සමඟ එකට වැඩ කරන්න",
+        level3Step3: "ආකාර එකට අලවා ගෙයක් සාදන්න",
+        level3Tip: "නිර්මාණශීලී වන්න! කැමති නම් තවත් ආකාර එකතු කරන්න!",
+
+        level4Title: "ආකාර හඳුනාගැනීමේ ක්‍රීඩාව",
+        level4Instruction: "කාමරය වටා බලලා සොයාගන්න:",
+        level4Find1: "ආයතයක් වගේ දෙයක්",
+        level4Find2: "වෘත්තයක් වගේ දෙයක්",
+        level4Find3: "චතුරස්‍රයක් වගේ දෙයක්",
+        level4Find4: "ත්‍රිකෝණයක් වගේ දෙයක්",
+        level4Prompt: "ඒකට ඇඟිල්ලෙන් පෙන්වා ගුරුතුමාට / ගුරුමියට කියන්න!",
+
+        teacherGuidelinesTitle: "ගුරු උපදෙස්",
+        suggestedQuestions: "යෝජිත ප්‍රශ්න",
+        timePerActivity: "එක් ක්‍රියාකාරකමකට ගතවන කාලය",
+        adaptations: "අනුවර්තන",
+        traumaSensitiveNotes: "මනෝසංවේදී උපදෙස්",
+
+        guidelineTime: "එක් ක්‍රියාකාරකමකට මිනිත්තු 3–5",
+        guidelineShyChildren: "ලැජ්ජාශීලී දරුවන්ට: ඔවුන්ගේ වේගයට ඉඩ දෙන්න. කුඩා උත්සාහයක්වත් ප්‍රශංසා කරන්න.",
+        guidelineMixedAges: "වයස් මිශ්‍ර කණ්ඩායම් සඳහා: වැඩි වයසැති දරුවන් කුඩා දරුවන්ට උදව් කරවන්න.",
+        guidelineLimitedMaterials: "සීමිත සම්පත් ඇතිවිට: කඩදාසි වෙනුවට අත්, ශරීරය හෝ අවට ඇති දේ භාවිතා කරන්න.",
+
+        traumaNote1: "ප්‍රතිඵලයට වඩා උත්සාහය ප්‍රශංසා කරන්න",
+        traumaNote2: "දරුවන් අතර තරඟකාරීත්වයෙන් වලකින්න",
+        traumaNote3: "සාමකාමී, මෘදු හඬක් භාවිතා කරන්න",
+        traumaNote4: "ක්‍රියාකාරකම් වලින් ඉවත් වීමට දරුවන්ට අවස්ථාව දෙන්න",
+        traumaNote5: "සියලු උත්සාහ සමානව සැමරන්න",
+
+        question1: "වහලය කුමන ආකාරයකද?",
+        question2: "ත්‍රිකෝණයකට කෝණ කීයක් තියෙනවාද?",
+        question3: "දොරේ වර්ණය මොකක්ද?",
+        question4: "අපේ පන්ති කාමරයේ වෘත්තයක් හඳුනාගන්න පුළුවන්ද?",
+        question5: "ගෙයක ඔබට පෙනෙන ආකාර මොනවාද?",
+        level: "මට්ටම",
+        notebookHint: "මේ ආකාර ඔබගේ පොතේ ඇඳන්න!",
+        teacherBadge: "ගුරුවන් සඳහා",
+        timeShapeAnimations: "ආකාර ඇනිමේෂන්: එකකට මිනිත්තු 2–3",
+        timeLevel1: "මට්ටම 1 (ශරීරයෙන්): මිනිත්තු 5",
+        timeLevel2: "මට්ටම 2 (ඇඳීම): මිනිත්තු 5–8",
+        timeLevel3: "මට්ටම 3 (ගොඩනැගීම): මිනිත්තු 10–15",
+        timeLevel4: "මට්ටම 4 (සොයන්නා): මිනිත්තු 5",
+        adaptationShyTitle: "ලැජ්ජාශීලී දරුවන්",
+        adaptationMixedTitle: "වයස් මිශ්‍ර කණ්ඩායම්",
+        adaptationLimitedTitle: "සීමිත සම්පත්",
+        exampleBook: "පොත",
+        exampleDoor: "දොර",
+        exampleClock: "ගడియාරය",
+        exampleWindow: "ජනේලය",
+        examplePhone: "දුරකථනය",
+        soundOn: "ශබ්දය ක්‍රියාත්මකයි",
+        soundOff: "ශබ්දය අක්‍රියයි"
+},
+      ta: {
+        welcomeTitle: "நாம் ஒன்றாக ஒரு மகிழ்ச்சியான வீட்டை மீண்டும் கட்டுவோம்!",
+        welcomeSubtitle: "வடிவங்களையும் நிறங்களையும் ஒன்றாகக் கற்றுக்கொள்வோம்",
+        startButton: "தொடங்குங்கள்",
+        next: "அடுத்தது",
+        back: "பின்செல்",
+        home: "முகப்பு",
+
+        triangle: "முக்கோணம்",
+        square: "சதுரம்",
+        rectangle: "செவ்வகம்",
+        circle: "வட்டம்",
+
+        triangleDesc: "முக்கோணத்திற்கு 3 பக்கங்களும் 3 மூலைகளும் உள்ளன",
+        squareDesc: "சதுரத்திற்கு சமமான 4 பக்கங்கள் உள்ளன",
+        rectangleDesc: "செவ்வகத்திற்கு 2 நீளமான பக்கங்களும் 2 குறுகிய பக்கங்களும் உள்ளன",
+        circleDesc: "வட்டம் வளைந்தது, அதற்கு மூலைகள் இல்லை",
+
+        roof: "கூரை",
+        window: "ஜன்னல்",
+        door: "கதவு",
+        sun: "சூரியன்",
+
+        triangleHousePart: "முக்கோணம் கூரையாக மாறுகிறது!",
+        squareHousePart: "சதுரம் ஜன்னலாக மாறுகிறது!",
+        rectangleHousePart: "செவ்வகம் கதவாக மாறுகிறது!",
+        circleHousePart: "வட்டம் சூரியனாக மாறுகிறது!",
+
+        completeHouseTitle: "நாம் ஒரு மகிழ்ச்சியான வீட்டை கட்டினோம்!",
+        completeHouseDesc: "அனைத்து வடிவங்களும் சேர்ந்து எப்படி வேலை செய்கின்றன என்று பாருங்கள்",
+
+        letsLearnMore: "இப்போது மேலும் கற்றுக்கொள்வோம்!",
+
+        level1Title: "உங்கள் உடலைப் பயன்படுத்தி வடிவங்களை உருவாக்குங்கள்!",
+        level1Instruction: "ஆசிரியர் கூறுகிறார்:",
+        level1Triangle: "உங்கள் கைகளைத் தலைக்கு மேல் வைத்து முக்கோணம் உருவாக்குங்கள்!",
+        level1Square: "ஒரு நண்பருடன் நின்று சேர்ந்து சதுரம் உருவாக்குங்கள்!",
+        level1Rectangle: "கைகளை விரித்து செவ்வகம் உருவாக்குங்கள்!",
+        level1Circle: "குழுவாக கைபிடித்து ஒரு பெரிய வட்டம் உருவாக்குங்கள்!",
+
+        level2Title: "உங்கள் குறிப்பேட்டில் வரை",
+        level2Instruction: "ஒவ்வொரு வடிவத்தையும் அதற்கான நிறத்தில் வரை:",
+        level2TriangleColor: "முக்கோணம் - சிவப்பு",
+        level2SquareColor: "சதுரம் - நீலம்",
+        level2RectangleColor: "செவ்வகம் - பச்சை",
+        level2CircleColor: "வட்டம் - மஞ்சள்",
+
+        level3Title: "உங்கள் சொந்த வீட்டை கட்டுங்கள்!",
+        level3Instruction: "காகித வடிவங்களைப் பயன்படுத்தி ஒரு வீடு கட்டுங்கள்:",
+        level3Step1: "நிற காகிதங்களில் இருந்து வடிவங்களை வெட்டுங்கள்",
+        level3Step2: "ஒரு நண்பருடன் சேர்ந்து வேலை செய்யுங்கள்",
+        level3Step3: "வடிவங்களை ஒட்டி ஒரு வீடு உருவாக்குங்கள்",
+        level3Tip: "படைப்பாற்றலுடன் இருங்கள்! விரும்பினால் மேலும் வடிவங்களை சேர்க்கலாம்!",
+
+        level4Title: "வடிவங்களை கண்டுபிடிக்கும் விளையாட்டு",
+        level4Instruction: "அறையைச் சுற்றிப் பார்த்து கண்டுபிடியுங்கள்:",
+        level4Find1: "செவ்வக வடிவமான ஒன்று",
+        level4Find2: "வட்ட வடிவமான ஒன்று",
+        level4Find3: "சதுர வடிவமான ஒன்று",
+        level4Find4: "முக்கோண வடிவமான ஒன்று",
+        level4Prompt: "அதை指த்தி ஆசிரியரிடம் சொல்லுங்கள்!",
+
+        teacherGuidelinesTitle: "ஆசிரியர் வழிகாட்டுதல்",
+        suggestedQuestions: "பரிந்துரைக்கப்பட்ட கேள்விகள்",
+        timePerActivity: "ஒவ்வொரு செயல்பாட்டிற்கான நேரம்",
+        adaptations: "மாற்றங்கள்",
+        traumaSensitiveNotes: "மனஅழுத்தத்தை கருத்தில் கொண்ட குறிப்புகள்",
+
+        guidelineTime: "ஒவ்வொரு செயல்பாட்டிற்கும் 3–5 நிமிடங்கள்",
+        guidelineShyChildren: "வெட்கமான குழந்தைகளுக்கு: அவர்களின் வேகத்தில் பங்கேற்க அனுமதிக்கவும். எந்த முயற்சியையும் பாராட்டவும்.",
+        guidelineMixedAges: "கலப்பு வயதுகளுக்கு: பெரியவர்கள் சிறியவர்களுக்கு உதவச் செய்யவும்.",
+        guidelineLimitedMaterials: "குறைந்த பொருட்கள் இருந்தால்: காகிதத்திற்கு பதிலாக கைகள், உடல் அல்லது சுற்றியுள்ள பொருட்களை பயன்படுத்தவும்.",
+
+        traumaNote1: "முடிவுகளை விட முயற்சியை பாராட்டுங்கள்",
+        traumaNote2: "குழந்தைகளுக்கிடையேயான போட்டியை தவிர்க்கவும்",
+        traumaNote3: "அமைதியான, மென்மையான குரலை பயன்படுத்தவும்",
+        traumaNote4: "செயல்பாடுகளில் இருந்து விலக குழந்தைகளுக்கு அனுமதி வழங்கவும்",
+        traumaNote5: "அனைத்து முயற்சிகளையும் சமமாக கொண்டாடுங்கள்",
+
+        question1: "கூரை எந்த வடிவத்தில் உள்ளது?",
+        question2: "முக்கோணத்திற்கு எத்தனை மூலைகள் உள்ளன?",
+        question3: "கதவின் நிறம் என்ன?",
+        question4: "எங்கள் வகுப்பறையில் ஒரு வட்டத்தை கண்டுபிடிக்க முடியுமா?",
+        question5: "ஒரு வீட்டில் நீங்கள் எந்த வடிவங்களை பார்க்கிறீர்கள்?",
+        level: "நிலை",
+        notebookHint: "இந்த வடிவங்களை உங்கள் குறிப்பேட்டில் வரை!",
+        teacherBadge: "ஆசிரியர்களுக்காக",
+        timeShapeAnimations: "வடிவ அசைவுகள்: ஒவ்வொன்றும் 2–3 நிமிடங்கள்",
+        timeLevel1: "நிலை 1 (உடல்): 5 நிமிடங்கள்",
+        timeLevel2: "நிலை 2 (வரைதல்): 5–8 நிமிடங்கள்",
+        timeLevel3: "நிலை 3 (கட்டுதல்): 10–15 நிமிடங்கள்",
+        timeLevel4: "நிலை 4 (தேடல்): 5 நிமிடங்கள்",
+        adaptationShyTitle: "வெட்கமான குழந்தைகள்",
+        adaptationMixedTitle: "கலப்பு வயதுகள்",
+        adaptationLimitedTitle: "குறைந்த பொருட்கள்",
+        exampleBook: "புத்தகம்",
+        exampleDoor: "கதவு",
+        exampleClock: "கடிகாரம்",
+        exampleWindow: "ஜன்னல்",
+        examplePhone: "தொலைபேசி",
+        soundOn: "ஒலி இயக்கத்தில்",
+        soundOff: "ஒலி நிறுத்தம்"
+}
+    };
+    // ======================================
+    // STATE
+    // ======================================
+    let currentLanguage = 'en';
+    let soundEnabled = false;
+    let currentScreen = 0;
+    
+    const screens = [
+      'welcome',
+      'triangle',
+      'square',
+      'rectangle',
+      'circle',
+      'complete',
+      'level1',
+      'level2',
+      'level3',
+      'level4',
+      'teacher'
+    ];
+    
+    // ======================================
+    // LANGUAGE FUNCTIONS
+    // ======================================
+    function setLanguage(lang) {
+      currentLanguage = lang;
+      
+      // Update button states
+      document.querySelectorAll('.language-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.lang === lang) {
+          btn.classList.add('active');
+        }
+      });
+      
+      // Update all translatable elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (translations[lang] && translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+    }
+    
+    // ======================================
+    // SOUND FUNCTIONS
+    // ======================================
+    
+    function updateSoundButton() {
+      const btn = document.getElementById('soundToggle');
+      const t = translations[currentLanguage] || translations.en;
+      btn.textContent = soundEnabled ? `🔊 ${t.soundOn || 'Sound On'}` : `🔇 ${t.soundOff || 'Sound Off'}`;
+    }
+
+    function playClickSound() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = playClickSound._ctx || (playClickSound._ctx = new AudioCtx());
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = 660;
+        g.gain.value = 0.05;
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + 0.08);
+      } catch (e) {
+        // no-op
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      updateSoundButton();
+      playClickSound();
+    }
+// ======================================
+    // NAVIGATION FUNCTIONS
+    // ======================================
+    function showScreen(index) {
+      // Hide all screens
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+      
+      // Show target screen
+      const screenId = 'screen-' + screens[index];
+      const screen = document.getElementById(screenId);
+      if (screen) {
+        screen.classList.add('active');
+      }
+      
+      currentScreen = index;
+      
+      // Update progress indicator
+      updateProgress();
+      
+      // Update navigation buttons
+      updateNavButtons();
+      
+      // Run screen-specific animations
+      runScreenAnimation(screens[index]);
+    }
+    
+    function updateProgress() {
+      const indicator = document.getElementById('progressIndicator');
+      const dotsContainer = document.getElementById('progressDots');
+      const progressText = document.getElementById('progressText');
+      const sectionName = document.getElementById('sectionName');
+      
+      if (currentScreen === 0) {
+        indicator.style.display = 'none';
+        return;
+      }
+      
+      indicator.style.display = 'flex';
+      
+      // Create dots
+      dotsContainer.innerHTML = '';
+      for (let i = 1; i < screens.length; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'progress-dot';
+        if (i < currentScreen) dot.classList.add('completed');
+        if (i === currentScreen) dot.classList.add('active');
+        dotsContainer.appendChild(dot);
+      }
+      
+      progressText.textContent = `${currentScreen}/${screens.length - 1}`;
+      
+      // Set section name
+      if (['triangle', 'square', 'rectangle', 'circle'].includes(screens[currentScreen])) {
+        sectionName.textContent = 'Shapes';
+      } else if (['level1', 'level2', 'level3', 'level4'].includes(screens[currentScreen])) {
+        sectionName.textContent = 'Activities';
+      } else {
+        sectionName.textContent = '';
+      }
+    }
+    
+    function updateNavButtons() {
+      const navButtons = document.getElementById('navButtons');
+      const backBtn = document.getElementById('backBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const homeBtn = document.getElementById('homeBtn');
+      
+      if (currentScreen === 0) {
+        navButtons.style.display = 'none';
+        return;
+      }
+      
+      navButtons.style.display = 'flex';
+      
+      // Show/hide back button
+      backBtn.style.display = currentScreen > 0 ? 'flex' : 'none';
+      
+      // Show/hide next button
+      if (currentScreen === screens.length - 1) {
+        nextBtn.style.display = 'none';
+        homeBtn.style.display = 'flex';
+      } else {
+        nextBtn.style.display = 'flex';
+        homeBtn.style.display = 'none';
+      }
+    }
+    
+    function startActivity() {
+      playClickSound();
+      showScreen(1);
+    }
+    
+    function goNext() {
+      playClickSound();
+      if (currentScreen < screens.length - 1) {
+        showScreen(currentScreen + 1);
+      }
+    }
+    
+    function goBack() {
+      playClickSound();
+      if (currentScreen > 0) {
+        showScreen(currentScreen - 1);
+      }
+    }
+    
+    function goHome() {
+      playClickSound();
+      showScreen(0);
+    }
+    
+    // ======================================
+    // SHAPE ANIMATIONS
+    // ======================================
+    function runScreenAnimation(screenName) {
+      switch (screenName) {
+        case 'triangle':
+          animateTriangle();
+          break;
+        case 'square':
+          animateSquare();
+          break;
+        case 'rectangle':
+          animateRectangle();
+          break;
+        case 'circle':
+          animateCircle();
+          break;
+        case 'complete':
+          animateCompleteHouse();
+          break;
+      }
+    }
+    
+    function animateTriangle() {
+      const line1 = document.getElementById('tri-line1');
+      const line2 = document.getElementById('tri-line2');
+      const line3 = document.getElementById('tri-line3');
+      const fill = document.getElementById('tri-fill');
+      const label = document.getElementById('triangleLabel');
+      const connection = document.getElementById('triangleConnection');
+      
+      // Reset
+      [line1, line2, line3].forEach(l => { l.style.opacity = '0'; l.style.strokeDashoffset = '200'; });
+      fill.style.opacity = '0';
+      label.style.opacity = '0';
+      connection.style.opacity = '0';
+      
+      // Animate
+      setTimeout(() => { line1.style.opacity = '1'; line1.style.transition = 'stroke-dashoffset 0.5s'; line1.style.strokeDashoffset = '0'; }, 500);
+      setTimeout(() => { line2.style.opacity = '1'; line2.style.transition = 'stroke-dashoffset 0.5s'; line2.style.strokeDashoffset = '0'; }, 1000);
+      setTimeout(() => { line3.style.opacity = '1'; line3.style.transition = 'stroke-dashoffset 0.5s'; line3.style.strokeDashoffset = '0'; }, 1500);
+      setTimeout(() => { fill.style.transition = 'opacity 0.5s'; fill.style.opacity = '0.3'; }, 2000);
+      setTimeout(() => { label.style.transition = 'opacity 0.5s'; label.style.opacity = '1'; }, 2200);
+      setTimeout(() => { connection.style.transition = 'opacity 0.5s'; connection.style.opacity = '1'; }, 2500);
+    }
+    
+    function animateSquare() {
+      const lines = [
+        document.getElementById('sq-line1'),
+        document.getElementById('sq-line2'),
+        document.getElementById('sq-line3'),
+        document.getElementById('sq-line4')
+      ];
+      const fill = document.getElementById('sq-fill');
+      const label = document.getElementById('squareLabel');
+      const connection = document.getElementById('squareConnection');
+      
+      // Reset
+      lines.forEach(l => { l.style.opacity = '0'; l.style.strokeDashoffset = '200'; });
+      fill.style.opacity = '0';
+      label.style.opacity = '0';
+      connection.style.opacity = '0';
+      
+      // Animate
+      lines.forEach((line, i) => {
+        setTimeout(() => {
+          line.style.opacity = '1';
+          line.style.transition = 'stroke-dashoffset 0.4s';
+          line.style.strokeDashoffset = '0';
+        }, 400 + i * 400);
+      });
+      setTimeout(() => { fill.style.transition = 'opacity 0.5s'; fill.style.opacity = '0.3'; }, 2000);
+      setTimeout(() => { label.style.transition = 'opacity 0.5s'; label.style.opacity = '1'; }, 2200);
+      setTimeout(() => { connection.style.transition = 'opacity 0.5s'; connection.style.opacity = '1'; }, 2500);
+    }
+    
+    function animateRectangle() {
+      const lines = [
+        document.getElementById('rect-line1'),
+        document.getElementById('rect-line2'),
+        document.getElementById('rect-line3'),
+        document.getElementById('rect-line4')
+      ];
+      const fill = document.getElementById('rect-fill');
+      const label = document.getElementById('rectangleLabel');
+      const connection = document.getElementById('rectangleConnection');
+      
+      // Reset
+      lines.forEach(l => { l.style.opacity = '0'; l.style.strokeDashoffset = '200'; });
+      fill.style.opacity = '0';
+      label.style.opacity = '0';
+      connection.style.opacity = '0';
+      
+      // Animate
+      lines.forEach((line, i) => {
+        setTimeout(() => {
+          line.style.opacity = '1';
+          line.style.transition = 'stroke-dashoffset 0.4s';
+          line.style.strokeDashoffset = '0';
+        }, 400 + i * 400);
+      });
+      setTimeout(() => { fill.style.transition = 'opacity 0.5s'; fill.style.opacity = '0.3'; }, 2000);
+      setTimeout(() => { label.style.transition = 'opacity 0.5s'; label.style.opacity = '1'; }, 2200);
+      setTimeout(() => { connection.style.transition = 'opacity 0.5s'; connection.style.opacity = '1'; }, 2500);
+    }
+    
+    function animateCircle() {
+      const outline = document.getElementById('circle-outline');
+      const fill = document.getElementById('circle-fill');
+      const label = document.getElementById('circleLabel');
+      const connection = document.getElementById('circleConnection');
+      
+      // Reset
+      outline.style.strokeDashoffset = '440';
+      fill.style.opacity = '0';
+      label.style.opacity = '0';
+      connection.style.opacity = '0';
+      
+      // Animate circle drawing
+      setTimeout(() => {
+        outline.style.transition = 'stroke-dashoffset 1.5s ease-out';
+        outline.style.strokeDashoffset = '0';
+      }, 300);
+      
+      setTimeout(() => { fill.style.transition = 'opacity 0.5s'; fill.style.opacity = '0.3'; }, 2000);
+      setTimeout(() => { label.style.transition = 'opacity 0.5s'; label.style.opacity = '1'; }, 2200);
+      setTimeout(() => { connection.style.transition = 'opacity 0.5s'; connection.style.opacity = '1'; }, 2500);
+    }
+    
+    function animateCompleteHouse() {
+      const wall = document.getElementById('house-wall');
+      const roof = document.getElementById('house-roof');
+      const window = document.getElementById('house-window');
+      const door = document.getElementById('house-door');
+      const sun = document.getElementById('house-sun');
+      const labels = document.getElementById('shapeLabels');
+      
+      // Reset
+      [wall, roof, window, door, sun].forEach(el => { el.style.opacity = '0'; });
+      labels.style.opacity = '0';
+      
+      // Animate
+      setTimeout(() => { wall.style.transition = 'opacity 0.5s'; wall.style.opacity = '1'; }, 300);
+      setTimeout(() => { roof.style.transition = 'opacity 0.5s'; roof.style.opacity = '1'; }, 600);
+      setTimeout(() => { window.style.transition = 'opacity 0.5s'; window.style.opacity = '1'; }, 900);
+      setTimeout(() => { door.style.transition = 'opacity 0.5s'; door.style.opacity = '1'; }, 1200);
+      setTimeout(() => { sun.style.transition = 'opacity 0.5s'; sun.style.opacity = '1'; }, 1500);
+      setTimeout(() => { labels.style.transition = 'opacity 0.5s'; labels.style.opacity = '1'; }, 1800);
+    }
+    
+    // ======================================
+    // COLLAPSIBLE SECTIONS
+    // ======================================
+    function toggleSection(sectionId) {
+      const section = document.getElementById(sectionId);
+      section.classList.toggle('open');
+    }
+    
+    // ======================================
+    // INITIALIZATION
+    // ======================================
+    document.addEventListener('DOMContentLoaded', function() {
+      // Set initial language
+      setLanguage('en');
+      
+      // Show welcome screen
+      showScreen(0);
+    });
+  
+  </script>
+</body>
+</html>
